@@ -1,12 +1,12 @@
 {
   "upstream": "canva-sdks/canva-skills",
-  "releaseId": 487360371,
+  "releaseId": 490633268,
   "tag": "chatgpt-zip",
-  "publishedAt": "2026-12-18T03:41:52Z",
-  "revision": "01a949176f2f1f92025728b81a7c37b19a4f28f4",
-  "upstreamVersion": "17.0.6",
+  "publishedAt": "2026-12-21T02:46:36Z",
+  "revision": "ffc3ebd735436f53bd6c5bf2e4cb2dc188b613cf",
+  "upstreamVersion": "17.0.8",
   "codexVersion": "1.1.0",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "skillRoot": "plugins/canva-cursor/skills/",
   "hosts": [
     "codex",
@@ -16,9 +16,9 @@
   ],
   "snapshot": {
     "path": "upstream/snapshot.json",
-    "tree": "0ab10f2b966d24fef6e226470969ca03bb705c55",
-    "files": 131,
-    "sha256": "aed102ec4ff85350196ee7a6bad4f834d7c9553fe271d23cedbb727e14d3890f"
+    "tree": "d36e648f0525b4dfef3f3cf1fb9e8ef5b752cc1e",
+    "files": 136,
+    "sha256": "0038b91b32dac363412139653af55c439898d929f92509544cca7e4221ecc97d"
   },
   "schemasSha256": "a609ee6fb9edc2d19cd2634b88271fce044bc0e4392caa7b5002943475833915",
   "sources": {
@@ -213,7 +213,10 @@
   },
   "inventory": {
     "canva-codex": [
-      "canva-instagram-post"
+      "canva-apply-brand",
+      "canva-instagram-post",
+      "canva-social-media-campaign",
+      "canva-thumbnail-maker"
     ],
     "canva-cursor": [
       "canva-agent-guide",
@@ -280,15 +283,11 @@
     "canva-cli": "Requires the separate Canva CLI and a different authentication flow."
   },
   "changes": {
-    "version": "1.2.0",
-    "from": "17da9055c440c804b2926a99e9dc4c2eb060fb72",
+    "version": "1.2.1",
+    "from": "01a949176f2f1f92025728b81a7c37b19a4f28f4",
     "files": [
-      ".agents/plugins/marketplace.json",
-      "plugins/canva-antigravity/plugin.json",
-      "plugins/canva-antigravity/skills/canva-apply-brand/SKILL.md",
-      "plugins/canva-antigravity/skills/canva-create-flyer/SKILL.md",
-      "plugins/canva-antigravity/skills/canva-instagram-post/SKILL.md",
-      "plugins/canva-antigravity/skills/canva-product-ad/SKILL.md",
+      ".github/workflows/chatgpt-zip.yml",
+      ".github/workflows/check-packages.yml",
       "plugins/canva-codex/.codex-plugin/plugin.json",
       "plugins/canva-codex/chatgpt-upload/plugin.json",
       "plugins/canva-codex/skills/canva-apply-brand/SKILL.md",
@@ -296,23 +295,10 @@
       "plugins/canva-codex/skills/canva-social-media-campaign/references/publish-links.md",
       "plugins/canva-codex/skills/canva-thumbnail-maker/SKILL.md",
       "plugins/canva-codex/skills/canva-thumbnail-maker/references/publish-links.md",
-      "plugins/canva-cursor/skills/canva-apply-brand/SKILL.md",
-      "plugins/canva-cursor/skills/canva-create-flyer/SKILL.md",
-      "plugins/canva-cursor/skills/canva-instagram-post/SKILL.md",
-      "plugins/canva-cursor/skills/canva-product-ad/SKILL.md",
+      "scripts/chatgpt-zip.sh",
       "skill-drift.json",
       "test/chatgpt-zip.test.ts"
     ],
-    "skills": [
-      "canva-agent-guide",
-      "canva-apply-brand",
-      "canva-brand-check",
-      "canva-create-flyer",
-      "canva-implement-feedback",
-      "canva-instagram-post",
-      "canva-product-ad",
-      "canva-social-media-campaign",
-      "canva-thumbnail-maker"
-    ]
+    "skills": []
   }
 }
