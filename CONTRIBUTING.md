@@ -22,7 +22,7 @@
 | 技能编译与各客户端清单 | [skills.mjs](scripts/skills.mjs) · [packages.mjs](scripts/packages.mjs) |
 | 发布包与每日同步 | [package.py](scripts/package.py) · [sync-release.yml](.github/workflows/sync-release.yml) |
 
-`plugins/` 中每个客户端都有完整的技能与参考资料。四套内容由同一份输入生成，避免手工修改副本。市场入口和各客户端的 MCP 配置也由生成器管理。Cursor 的两个工作区入口由 Git 符号链接指向同一技能目录。
+`plugins/` 下五个客户端的技能与参考资料由同一份输入生成，避免手工修改副本。四个市场入口和对应 MCP 配置由生成器管理。Cursor 的两个工作区入口由 Git 符号链接指向同一技能目录。ChatGPT 网页版使用独立 ZIP，保留根目录清单，禁止捆绑 MCP 和个人应用 ID。[网页版验证步骤](docs/chatgpt.md)
 
 ## 本地维护
 

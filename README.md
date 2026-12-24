@@ -6,7 +6,7 @@
 
 <p align="center">
   用中文做海报、PPT、小红书和简历，也能用旧稿重新排版、画插图和批量填充模板。<br>
-  <sub>Codex · Claude Code · Antigravity · Cursor · Agent Skills<br>社区维护，使用 canva.cn 账号授权</sub>
+  <sub>Codex · Claude Code · Antigravity · Cursor · ChatGPT 网页技能 · Agent Skills<br>社区维护，访问设计需使用 canva.cn 账号授权</sub>
 </p>
 
 <p align="center">
@@ -21,17 +21,18 @@
 
 ## 安装
 
-选用你正在使用的客户端，安装后连接 **canva-cn**，用可画中国版账号授权。
+要直接操作可画设计，推荐使用已验证授权的 **Codex**。ChatGPT 网页版可安装 19 个技能，当前尚未通过可画账号授权。
 
 | 客户端 | 推荐入口 |
 | --- | --- |
 | [Codex](#codex) | 在「添加插件市场」中粘贴 `WenqiOfficial/canva-cn-plugin` |
+| [ChatGPT 网页版](#chatgpt) | 上传 `canva-cn-chatgpt-v*.zip`，仅含技能 |
 | [Claude Code](#claude-code) | 运行 `/plugin install canva-cn --marketplace WenqiOfficial/canva-cn-plugin` |
 | [Antigravity](#antigravity) | 用 `/plugin marketplace add` 添加仓库，再安装插件 |
 | [Cursor](#cursor) | 下载 [Cursor 工作区 ZIP](https://github.com/WenqiOfficial/canva-cn-plugin/releases/latest)，解压后打开 |
 | [其他客户端](docs/agent-skills.md) | 下载 [通用技能包](https://github.com/WenqiOfficial/canva-cn-plugin/releases/latest)，配置中国版 MCP |
 
-**也可以让 AI 帮你安装**。把这句话发给能操作本机的助手。
+**本机客户端也可以让 AI 帮你安装**。把这句话发给能操作本机的助手。
 
 ```text
 请从 https://github.com/WenqiOfficial/canva-cn-plugin 安装适合当前客户端的可画中国版插件，保留已有配置，并引导我完成 canva.cn 授权。
@@ -47,6 +48,22 @@ codex plugin add canva-cn@canva-cn-skills
 ```
 
 已有用户保留原来的市场和插件标识，按[更新说明](#更新)刷新即可。离线安装可下载 `canva-cn-codex-plugin-v*.zip`，解压后进入包含 `.agents` 和 `plugins` 的目录，先执行 `codex plugin marketplace add .`，再执行上面的第二行。
+
+<a id="chatgpt"></a>
+### ChatGPT 网页版
+
+1. 在[最新发布](https://github.com/WenqiOfficial/canva-cn-plugin/releases/latest)下载 **`canva-cn-chatgpt-v*.zip`**，保留压缩包。
+2. 打开 [ChatGPT 插件](https://chatgpt.com/plugins)，点「＋」→「上传插件压缩包」，选择 ZIP，点「添加插件」。看不到上传入口时，检查账号或工作区权限。
+3. 在「可画中国版」详情页点「连接」，确认显示 **19 个技能**。新开对话，选中该插件并提供文案或截图。例如：
+
+```text
+用可画中国版校对下面的海报文字，只根据我给的内容列出矛盾和重复，不访问账号。
+旧书交换会｜周六 14:00 开始｜梧桐书店｜地点：梧桐书店｜周日 14:00 准时开场
+```
+
+> **「已连接」只表示技能插件已启用。** 实测网页端连接可画时，DCR 返回 `Invalid redirect URI`，CIMD 返回 `Internal Server Error`。当前无法通过这条路径读取、新建、修改或导出可画设计。需要操作账号时请使用 [Codex](#codex)。[实测记录和复测方法](docs/chatgpt.md)
+
+导入的 ZIP 是独立副本，GitHub 发布新版后需手动更新。[ChatGPT 插件说明](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)
 
 ### Claude Code
 
@@ -71,7 +88,7 @@ codex plugin add canva-cn@canva-cn-skills
 
 ## 试一试
 
-新开一个对话，复制下面这句话。第一张海报不需要准备模板或素材。
+以下示例需要已授权的可画中国版 MCP。新开一个对话，复制下面这句话。第一张海报不需要准备模板或素材。
 
 ```text
 用可画中国版做一张「旧书交换会」海报。
@@ -173,7 +190,7 @@ AI 生成时，可画可能只返回候选链接和缩略图。插件会先检�
 
 每天北京时间 **08:17** 检查 [Canva Skills 正式发布](https://github.com/canva-sdks/canva-skills/releases/latest)。仓库保存该提交的完整源码，插件加载 15 个官方适配技能和 4 个中国版增强技能。官方设计指南保留可复用的英文原文，中国版操作步骤和差异说明使用中文。
 
-兼容更新通过检查后自动发布。新增工具、授权和保存流程等敏感变化会转入审查，已有版本保持不变。每版提供四个客户端包、通用技能包和独立的官方源码归档。`SHA256SUMS` 可用于检查下载内容。
+兼容更新通过检查后自动发布。新增工具、授权和保存流程等敏感变化会转入审查，已有版本保持不变。每版提供四个含 MCP 配置的客户端包、ChatGPT 网页技能包、通用技能包和独立的官方源码归档。`SHA256SUMS` 可用于检查下载内容。
 
 [查看同步记录](https://github.com/WenqiOfficial/canva-cn-plugin/actions/workflows/sync-release.yml) · [查看本版来源与变更](upstream.lock.json)
 

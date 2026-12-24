@@ -1,0 +1,44 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "canva-cn",
+  "version": "1.2.1",
+  "description": "用可画中国版制作海报、演示文稿、小红书笔记和简历，复用母版、绘制矢量插画、校对内容并批量填充模板。",
+  "author": {
+    "name": "WenqiOfficial"
+  },
+  "homepage": "https://github.com/WenqiOfficial/canva-cn-plugin",
+  "repository": "https://github.com/WenqiOfficial/canva-cn-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "canva",
+    "可画",
+    "中国版",
+    "design",
+    "海报",
+    "小红书",
+    "PPT",
+    "模板"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "可画中国版",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/logo.png",
+        "shortDescription": "可画设计技能，需另接中国版 MCP",
+        "longDescription": "用可画中国版制作海报、演示文稿、小红书笔记和简历，复用母版、绘制矢量插画、校对内容并批量填充模板。 社区维护。需另行连接 canva-cn（https://mcp.canva.cn/mcp）并完成授权。仅安装技能无法访问设计，AI 生成可能消耗可画额度。",
+        "developerName": "WenqiOfficial",
+        "category": "Creativity",
+        "capabilities": [],
+        "websiteURL": "https://github.com/WenqiOfficial/canva-cn-plugin",
+        "supportURL": "https://github.com/WenqiOfficial/canva-cn-plugin/issues",
+        "privacyPolicyURL": "https://github.com/WenqiOfficial/canva-cn-plugin/blob/main/PRIVACY.md",
+        "defaultPrompt": [
+          "把这份提纲做成可画演示文稿",
+          "用旧稿做一张新的可编辑海报",
+          "逐页核对活动日期和地点"
+        ]
+      }
+    }
+  }
+}

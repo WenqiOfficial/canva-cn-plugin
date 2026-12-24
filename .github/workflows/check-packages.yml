@@ -24,6 +24,11 @@ jobs:
           set -euo pipefail
           test ! -e upstream/pending.json
           node scripts/sync.mjs --check
+      - name: 检查各端归档和 ChatGPT 网页技能包
+        run: |
+          set -euo pipefail
           python3 scripts/package.py
-          cd "dist/v$(jq -r .version upstream.lock.json)"
+          version=$(jq -r .version upstream.lock.json)
+          cd "dist/v$version"
+          test -s "canva-cn-chatgpt-v$version.zip"
           sha256sum -c SHA256SUMS
