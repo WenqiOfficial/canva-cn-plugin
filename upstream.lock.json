@@ -6,7 +6,7 @@
   "revision": "ffc3ebd735436f53bd6c5bf2e4cb2dc188b613cf",
   "upstreamVersion": "17.0.8",
   "codexVersion": "1.1.0",
-  "version": "1.2.1",
+  "version": "1.3.1",
   "skillRoot": "plugins/canva-cursor/skills/",
   "hosts": [
     "codex",
@@ -284,22 +284,9 @@
     "canva-cli": "Requires the separate Canva CLI and a different authentication flow."
   },
   "changes": {
-    "version": "1.2.1",
-    "from": "01a949176f2f1f92025728b81a7c37b19a4f28f4",
-    "files": [
-      ".github/workflows/chatgpt-zip.yml",
-      ".github/workflows/check-packages.yml",
-      "plugins/canva-codex/.codex-plugin/plugin.json",
-      "plugins/canva-codex/chatgpt-upload/plugin.json",
-      "plugins/canva-codex/skills/canva-apply-brand/SKILL.md",
-      "plugins/canva-codex/skills/canva-social-media-campaign/SKILL.md",
-      "plugins/canva-codex/skills/canva-social-media-campaign/references/publish-links.md",
-      "plugins/canva-codex/skills/canva-thumbnail-maker/SKILL.md",
-      "plugins/canva-codex/skills/canva-thumbnail-maker/references/publish-links.md",
-      "scripts/chatgpt-zip.sh",
-      "skill-drift.json",
-      "test/chatgpt-zip.test.ts"
-    ],
+    "version": "1.3.1",
+    "from": "ffc3ebd735436f53bd6c5bf2e4cb2dc188b613cf",
+    "files": [],
     "skills": []
   }
 }
