@@ -78,11 +78,12 @@ jobs:
             echo 'needed=true' >> "$GITHUB_OUTPUT"
           fi
 
-      - name: 打包并验证四个客户端、通用技能和官方源码
+      - name: 验证客户端、ChatGPT 网页技能包、通用技能和官方源码
         if: steps.publish.outputs.needed == 'true'
         run: |
           set -euo pipefail
           python3 scripts/package.py
+          test -s "dist/v$VERSION/canva-cn-chatgpt-v$VERSION.zip"
           (cd "dist/v$VERSION" && sha256sum -c SHA256SUMS)
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
@@ -100,7 +101,9 @@ jobs:
           set -euo pipefail
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$TARGET"
           {
-            echo "支持 Codex、Claude Code、Antigravity 和 Cursor。其他支持 Agent Skills 的客户端可下载 **canva-cn-agent-skills**。"
+            echo "**ChatGPT 网页版** 下载 [技能 ZIP]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$VERSION/canva-cn-chatgpt-v$VERSION.zip)，无需解压。仅含技能，访问可画账号需要独立授权。[查看连接状态]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$TARGET/README.md#chatgpt)。"
+            echo
+            echo "Codex、Claude Code、Antigravity 和 Cursor 提供含 MCP 配置的独立包。其他客户端可下载 **canva-cn-agent-skills**。"
             echo
             if [ -f ".github/releases/v$VERSION.md" ]; then
               cat ".github/releases/v$VERSION.md"

@@ -22,7 +22,7 @@ def bundle(name, entries, prefix="canva-cn", modes=None):
             path = PurePosixPath(rel)
             if path.is_absolute() or ".." in path.parts or "\\" in rel or ":" in rel:
                 raise ValueError("Invalid archive path " + rel)
-            info = ZipInfo(prefix + "/" + rel)
+            info = ZipInfo((prefix + "/" if prefix else "") + rel)
             info.create_system = 3
             info.external_attr = int((modes or {}).get(rel, "100644"), 8) << 16
             archive.writestr(info, data, compress_type=ZIP_DEFLATED)
@@ -48,6 +48,31 @@ def metadata(*paths):
     return {p: (root / p).read_bytes() for p in paths}
 
 
+def verify_chatgpt(archive):
+    """Check the distributed ZIP, including the absence of desktop-only MCP declarations."""
+    with ZipFile(archive) as package:
+        # A project wrapper, hidden MCP file or another host's manifest can invalidate a web import.
+        shared = {**folder("plugins/canva-cn/skills", "skills/"), **common,
+                  "assets/logo.png": (root / "plugins/canva-cn/assets/logo.png").read_bytes()}
+        if set(package.namelist()) != set(shared) | {"plugin.json"}:
+            raise ValueError("ChatGPT ZIP must contain only the manifest, logo, skills and license files at root")
+        for path, data in shared.items():
+            if package.read(path) != data:
+                raise ValueError("ChatGPT ZIP differs from shared sources: " + path)
+        manifest = json.loads(package.read("plugin.json"))
+        if (manifest["$schema"] != "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+                or manifest["name"] != "canva-cn" or manifest["version"] != version
+                or {"mcpServers", "apps", "interface", "skills", "hooks"} & manifest.keys()
+                or set(manifest["extensions"]) != {"com.openai"}
+                or set(manifest["extensions"]["com.openai"]) != {"interface"}):
+            raise ValueError("Expected a portable ChatGPT skills manifest without bundled connections")
+        ui = manifest["extensions"]["com.openai"]["interface"]
+        if (ui["displayName"] != "可画中国版" or not 1 <= len(ui["shortDescription"]) <= 30
+                or ui["logo"] != "./assets/logo.png" or ui["composerIcon"] != ui["logo"]
+                or not 1 <= len(ui["defaultPrompt"]) <= 3):
+            raise ValueError("Invalid ChatGPT presentation metadata")
+
+
 codex = folder("plugins/canva-cn", "plugins/canva-cn/")
 bundle("canva-cn-codex-plugin-v" + version, {
     **codex, **common, **metadata(".agents/plugins/marketplace.json", "README.md", "upstream.lock.json")
@@ -56,6 +81,11 @@ for client in ("claude", "antigravity"):
     bundle("canva-cn-" + client + "-v" + version, {
         **folder("plugins/canva-cn-" + client), **common
     })
+web = "canva-cn-chatgpt-v" + version
+bundle(web, {
+    **folder("plugins/canva-cn-chatgpt"), **common
+}, prefix="")
+verify_chatgpt(out / (web + ".zip"))
 # Expand the workspace link so Cursor works on Windows even without symlink support.
 bundle("canva-cn-cursor-v" + version, {
     **folder("plugins/canva-cn-cursor/skills", ".cursor/skills/"),

@@ -5,7 +5,8 @@ export const hosts = {
   codex: {dir:'plugins/canva-cn', catalog:'.agents/plugins/marketplace.json', manifest:'.codex-plugin/plugin.json'},
   claude: {dir:'plugins/canva-cn-claude', catalog:'.claude-plugin/marketplace.json', manifest:'.claude-plugin/plugin.json'},
   antigravity: {dir:'plugins/canva-cn-antigravity', catalog:'.antigravity-plugin/marketplace.json', manifest:'plugin.json'},
-  cursor: {dir:'plugins/canva-cn-cursor', catalog:'.cursor-plugin/marketplace.json', manifest:'.cursor-plugin/plugin.json'}
+  cursor: {dir:'plugins/canva-cn-cursor', catalog:'.cursor-plugin/marketplace.json', manifest:'.cursor-plugin/plugin.json'},
+  chatgpt: {dir:'plugins/canva-cn-chatgpt', manifest:'plugin.json'}
 };
 
 const name = 'canva-cn';
@@ -34,10 +35,22 @@ export function packages(version,skills,icon) {
       policy:{installation:'AVAILABLE',authentication:'ON_INSTALL'},category:'Productivity'} :
       {name,source,description};
     const metadata = codex ? {interface:{displayName}} : {owner,metadata:{description,version}};
-    output.set(catalog,json({name:market,...metadata,plugins:[entry]}));
+    if (catalog) output.set(catalog,json({name:market,...metadata,plugins:[entry]}));
     const add = (path,data) => output.set(dir+'/'+path,json(data));
     const discovery = {skills:'./skills/',mcpServers:'./.mcp.json'};
-    if (codex) {
+    if (host === 'chatgpt') {
+      // A bundled mcp.json (even HTTPS) makes imported plugins desktop-only on ChatGPT.
+      // Users connect the remote server separately under the name used by these skills.
+      add(manifest,{$schema:schema+'plugin.schema.json',...common,...links,keywords,
+        extensions:{'com.openai':{interface:{
+          displayName,logo,composerIcon:logo,shortDescription:'可画设计技能，需另接中国版 MCP',
+          longDescription:description+' 社区维护。需另行连接 canva-cn（https://mcp.canva.cn/mcp）并完成授权。仅安装技能无法访问设计，AI 生成可能消耗可画额度。',
+          developerName:owner.name,category:'Creativity',capabilities:[],websiteURL:repository,
+          supportURL:repository+'/issues',privacyPolicyURL:repository+'/blob/main/PRIVACY.md',
+          defaultPrompt:prompts
+        }}}});
+      output.set(dir+'/assets/logo.png',icon);
+    } else if (codex) {
       add(manifest,{...common,...links,keywords,...discovery,interface:{
         displayName,logo,composerIcon:logo,shortDescription:displayName+'的 '+names.length+' 个设计技能',
         longDescription:description+' 社区维护，使用可画中国版账号授权。',developerName:owner.name,

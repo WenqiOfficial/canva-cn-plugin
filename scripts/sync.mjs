@@ -107,7 +107,7 @@ function write(output) {
       else assert(entry.isFile() && output.has(child),'Unexpected package entry: '+child);
     }
   }
-  for (const base of ['plugins', ...Object.values(hosts).map(h => dirname(h.catalog))]) {
+  for (const base of ['plugins', ...Object.values(hosts).filter(h => h.catalog).map(h => dirname(h.catalog))]) {
     if (existsSync(file(base))) inspect(base,base);
   }
   for (const [path,text] of output) {
