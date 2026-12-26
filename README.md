@@ -192,7 +192,7 @@ AI 生成时，可画可能只返回候选链接和缩略图。插件会先检�
 
 | 官方版本 | 中国版 | 已跟进 / 已收录 | 沿用稳定版 | 中国版增强 | 待适配 |
 | --- | --- | --- | --- | --- | --- |
-| [17.0.8](https://github.com/canva-sdks/canva-skills/tree/ffc3ebd735436f53bd6c5bf2e4cb2dc188b613cf) | v1.3.1 | 15/15 | 0 | 4 | 0 |
+| [17.0.8](https://github.com/canva-sdks/canva-skills/tree/ffc3ebd735436f53bd6c5bf2e4cb2dc188b613cf) | v2.0.0 | 15/15 | 0 | 4 | 0 |
 
 <!-- sync-status:end -->
 
