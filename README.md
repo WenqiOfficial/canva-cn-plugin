@@ -188,11 +188,21 @@ AI 生成时，可画可能只返回候选链接和缩略图。插件会先检�
 
 ## 官方更新怎么同步
 
-每天北京时间 **08:17** 检查 [Canva Skills 正式发布](https://github.com/canva-sdks/canva-skills/releases/latest)。仓库保存该提交的完整源码，插件加载 15 个官方适配技能和 4 个中国版增强技能。官方设计指南保留可复用的英文原文，中国版操作步骤和差异说明使用中文。
+<!-- sync-status:start -->
 
-兼容更新通过检查后自动发布。新增工具、授权和保存流程等敏感变化会转入审查，已有版本保持不变。每版提供四个含 MCP 配置的客户端包、ChatGPT 网页技能包、通用技能包和独立的官方源码归档。`SHA256SUMS` 可用于检查下载内容。
+| 官方版本 | 中国版 | 已跟进 / 已收录 | 沿用稳定版 | 中国版增强 | 待适配 |
+| --- | --- | --- | --- | --- | --- |
+| [17.0.8](https://github.com/canva-sdks/canva-skills/tree/ffc3ebd735436f53bd6c5bf2e4cb2dc188b613cf) | v1.3.1 | 15/15 | 0 | 4 | 0 |
 
-[查看同步记录](https://github.com/WenqiOfficial/canva-cn-plugin/actions/workflows/sync-release.yml) · [查看本版来源与变更](upstream.lock.json)
+<!-- sync-status:end -->
+
+每天北京时间 **08:17** 计划检查 [Canva Skills 最新正式版](https://github.com/canva-sdks/canva-skills/releases/latest)。表中「已收录」只统计已适配的官方技能，「待适配」包括沿用旧版的技能和新增候选。点击官方版本可查看对应提交。
+
+- **兼容更新自动发布。** 官方设计指南保留可复用的英文原文，操作步骤和差异说明使用中文。每个新正式版通过检查后自动打包。重复检查同一发布不会重复发版。
+- **单个技能需要复核时，其他技能照常升级。** 该技能沿用上次验证过的版本，后续检查通过就自动跟进。新增技能先进入候选清单，不会直接安装。
+- **许可、服务注册或版本回退等影响整个插件的变化会暂停发布。** 机器人把差异集中到一份审查草稿。同步不需要可画账号或 AI 额度。
+
+[查看同步记录](https://github.com/WenqiOfficial/canva-cn-plugin/actions/workflows/sync-release.yml) · [本版来源与变更](upstream.lock.json) · [审查与恢复流程](CONTRIBUTING.md#处理兼容性审查)
 
 ## 反馈与贡献
 
