@@ -58,6 +58,21 @@ export function requireCompatible(ok, message, paths) {
   if (!ok) throw new ReviewRequired(message, paths);
 }
 
+// A backfilled GitHub release can have a newer publication date and an older manifest.
+export function checkReleaseVersion(previous, next, tag) {
+  const paths = ['plugins/canva-codex/chatgpt-upload/plugin.json'];
+  requireCompatible([previous,next].every(v => typeof v === 'string' && /^\d+\.\d+\.\d+$/.test(v)),
+    '官方上传包版本格式有变化', paths);
+  if (tag.startsWith('chatgpt-zip-')) {
+    requireCompatible(tag === 'chatgpt-zip-' + next, '官方发布标签和上传包版本不符', paths);
+  }
+  const before = previous.split('.').map(BigInt);
+  const after = next.split('.').map(BigInt);
+  const index = before.findIndex((value,i) => value !== after[i]);
+  requireCompatible(index < 0 || after[index] > before[index],
+    '上游版本从 ' + previous + ' 回退到 ' + next + '，请核对补发或回滚', paths);
+}
+
 // Changes to unused client copies and descriptive marketplace text stay in the archive.
 // Only files that can affect the installed workflows need a content review here.
 export function review(before, after, paths, approved, skillRoot) {

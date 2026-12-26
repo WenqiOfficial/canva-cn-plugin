@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, lstatSync, readlinkSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { capture, bytes, review, diffFiles, requireCompatible, ReviewRequired } from './upstream.mjs';
+import { capture, bytes, checkReleaseVersion, review, diffFiles, requireCompatible, ReviewRequired } from './upstream.mjs';
 import { compileSkills, config, hash, json, names, schemas, skillRoot } from './skills.mjs';
 import { packages, hosts } from './packages.mjs';
 
@@ -65,7 +65,8 @@ function build() {
   requireCompatible(mcp?.url === 'https://mcp.canva.com/mcp' && mcp.type === 'http' &&
     market?.source?.path === './plugins/canva-codex' && codex.skills === './skills/' &&
     codex.mcpServers === './.mcp.json','官方插件入口或 MCP 注册方式有变化');
-  requireCompatible([codex,upload].every(p => /^\d+\.\d+\.\d+$/.test(p.version)),'官方版本格式有变化');
+  requireCompatible(/^\d+\.\d+\.\d+$/.test(codex.version),'官方 Codex 版本格式有变化');
+  checkReleaseVersion(prev.upstreamVersion,upload.version,tag);
   const logo = bytes(snapshot,'plugins/canva-codex/chatgpt-upload/assets/logo.png');
   requireCompatible(logo.subarray(0,8).toString('hex') === '89504e470d0a1a0a','官方图标格式有变化');
   const raw = json(snapshot);

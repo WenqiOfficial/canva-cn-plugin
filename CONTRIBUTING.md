@@ -31,6 +31,7 @@
 ```sh
 node scripts/sync.mjs
 node scripts/sync.mjs --check
+node --test test/upstream.test.mjs
 python -B -m unittest discover -s test -v
 python scripts/package.py
 git diff --check
@@ -42,7 +43,7 @@ git diff --check
 
 每日计划于北京时间 08:17 读取 [Canva Skills 最新正式发布](https://github.com/canva-sdks/canva-skills/releases/latest)，也可手动运行。GitHub 可能延迟排程。上游会重建同一个标签，一天内多次更新以运行时可见的正式版为准。
 
-1. 读取 Release ID 和标签提交，核对完整 Git 树，按路径、模式和 blob 保存全部客户端、草稿及参考资料。上游脚本和软链接只作为数据归档。
+1. 读取 Release ID 和标签提交，核对完整 Git 树，按路径、模式和 blob 保存全部客户端、草稿及参考资料。上游脚本和软链接只作为数据归档。以官方上传包的版本号核对移动标签和带版本号的标签。同版本可重建，补发旧版本或标签与清单不符时进入审查，避免仅凭发布时间自动降级。
 2. 选用官方 Cursor 包中的完整同名技能作为统一内容来源。独立 CLI 需要另外的授权机制，只存档。Codex 的试验性增减和市场文案变化不会改变中国版技能选择。
 3. 段落替换可容忍空白和换行差异。工具、权限、上传发布、未知技能、关键资源和无法唯一匹配的规则会触发审查。规则匹配不能保证识别所有语义变化，审查时仍需阅读前后正文。
 4. 兼容更新自动递增补丁号。工作流验证所有客户端和压缩包后才推送 main、创建 Release。已发布版本不重复发布。手动发布将版本号变更放在独立 PR，更新锁文件版本和变更记录，重新生成，并添加 `.github/releases/v版本号.md`。合并版本 PR 时按本次审查的锁文件发布，后续上游变动留给下次同步。

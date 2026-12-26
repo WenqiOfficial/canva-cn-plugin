@@ -24,6 +24,7 @@ jobs:
           set -euo pipefail
           test ! -e upstream/pending.json
           node scripts/sync.mjs --check
+          node --test test/upstream.test.mjs
       - name: 回归测试跨平台打包与发布附件校验
         run: python3 -B -m unittest discover -s test -v
       - name: 检查各端归档和 ChatGPT 网页技能包
