@@ -32,6 +32,7 @@ jobs:
           package-manager-cache: false
 
       - name: 查询上游最新正式 Release
+        if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -44,23 +45,25 @@ jobs:
         run: |
           set -euo pipefail
           rc=0
-          node scripts/sync.mjs "$RUNNER_TEMP/release.json" --candidate || rc=$?
+          # A release PR publishes the reviewed lock, even when upstream moves during review.
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test -s ".github/releases/v$(jq -r .version upstream.lock.json).md"
+          else
+            node scripts/sync.mjs "$RUNNER_TEMP/release.json" --candidate || rc=$?
+          fi
           if [ "$rc" = 2 ] && [ -s .cache/review.json ] && [ -s .cache/candidate.json ]; then
             echo 'state=review' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [ "$rc" != 0 ]; then exit "$rc"; fi
           node scripts/sync.mjs --check
-          git add -- .agents/plugins/marketplace.json .claude-plugin/marketplace.json .cursor-plugin/marketplace.json .antigravity-plugin/marketplace.json .cursor/mcp.json plugins upstream.lock.json upstream/snapshot.json
+          git add -- .agents/plugins/marketplace.json .claude-plugin/marketplace.json .cursor-plugin/marketplace.json .antigravity-plugin/marketplace.json .cursor/mcp.json plugins upstream.lock.json upstream/snapshot.json upstream/fallback.json README.md
           git diff --cached --check
-          echo 'state=ready' >> "$GITHUB_OUTPUT"
+          jq -e '(.version | test("^[0-9]+[.][0-9]+[.][0-9]+$")) and (.revision | test("^[a-f0-9]{40}$")) and (.releaseId | type == "number") and (.pending | type == "object")' upstream.lock.json >/dev/null
           jq -r '"VERSION=\(.version)\nSOURCE_SHA=\(.revision)\nSOURCE_ID=\(.releaseId)"' upstream.lock.json >> "$GITHUB_ENV"
-
-      - name: 更新待审分支和草稿 PR
-        if: steps.sync.outputs.state == 'review'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash scripts/review.sh
+          node scripts/status.mjs >> "$GITHUB_STEP_SUMMARY"
+          echo 'state=ready' >> "$GITHUB_OUTPUT"
 
       - name: 检查发布记录
         if: steps.sync.outputs.state == 'ready'
@@ -72,8 +75,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[].tag_name' > "$RUNNER_TEMP/tags"
           if grep -Fxq "v$VERSION" "$RUNNER_TEMP/tags"; then
             git diff --cached --quiet || { echo '已存在同名发布，请核对版本号。'; exit 1; }
-            gh release view "v$VERSION" --json isDraft,isPrerelease --jq '.isDraft == false and .isPrerelease == false' | grep -qx true
-            echo "本次无需更新。当前为 v$VERSION，对应上游 $SOURCE_SHA。" >> "$GITHUB_STEP_SUMMARY"
+            echo "已有 v$VERSION，核对线上附件。" >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'needed=true' >> "$GITHUB_OUTPUT"
           fi
@@ -109,10 +111,36 @@ jobs:
               cat ".github/releases/v$VERSION.md"
               echo
             fi
-            jq -r '"本版包含 \(.sources|length) 个适配技能和 \(.extensions|length) 个中国版增强技能。上游共 \(.snapshot.files) 个文件，本次变化 \(.changes.files|length) 个。", "", "更新涉及的技能", "", (.changes.skills[] | "- " + .), (if .changes.skills == [] then "- 技能内容未变" else empty end)' upstream.lock.json
+            node scripts/status.mjs
+            echo
+            jq -r '"上游共 \(.snapshot.files) 个文件，本次变化 \(.changes.files|length) 个。", "", "更新涉及的技能", "", (.changes.skills[] | select(test("^canva-[a-z0-9-]+$")) | "- " + .), (if .changes.skills == [] then "- 技能内容未变" else empty end)' upstream.lock.json
             echo
             echo "[安装说明]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$TARGET/README.md#安装) · [官方源码](https://github.com/canva-sdks/canva-skills/tree/$SOURCE_SHA) · [同步记录]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$TARGET/upstream.lock.json)"
           } > "$RUNNER_TEMP/notes.md"
-          gh release create "v$VERSION" "dist/v$VERSION/"*.zip "dist/v$VERSION/SHA256SUMS" --target "$TARGET" --latest \
+          mapfile -t archives < <(awk -v folder="dist/v$VERSION/" '{print folder $2}' "dist/v$VERSION/SHA256SUMS")
+          test "${#archives[@]}" -eq 7
+          gh release create "v$VERSION" "${archives[@]}" "dist/v$VERSION/SHA256SUMS" --target "$TARGET" --latest \
             --title "可画中国版 v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
-          echo "[已发布 v$VERSION]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$VERSION)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 核对 GitHub 上的发布附件和 SHA-256
+        if: steps.sync.outputs.state == 'ready'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" > "$RUNNER_TEMP/published.json"
+          gh release download "v$VERSION" --pattern SHA256SUMS --output "$RUNNER_TEMP/SHA256SUMS"
+          if [ -n "${TARGET:-}" ]; then
+            cmp "dist/v$VERSION/SHA256SUMS" "$RUNNER_TEMP/SHA256SUMS"
+          fi
+          python3 scripts/check_release.py "$RUNNER_TEMP/published.json" "$RUNNER_TEMP/SHA256SUMS"
+          echo "[v$VERSION]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$VERSION) 的 7 个 ZIP 和校验清单已核对。" >> "$GITHUB_STEP_SUMMARY"
+
+      # Global holds never publish. Partial releases finish before PR maintenance, which
+      # runs again even when the release is already present (e.g. after an API outage).
+      - name: 保留全局候选或更新技能适配草稿
+        if: steps.sync.outputs.state == 'review' || steps.sync.outputs.state == 'ready'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_STATE: ${{ steps.sync.outputs.state }}
+        run: bash scripts/review.sh "$SYNC_STATE"

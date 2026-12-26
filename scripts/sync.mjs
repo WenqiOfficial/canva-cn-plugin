@@ -3,9 +3,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, lstatSync, readlinkSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { capture, bytes, review, diffFiles, requireCompatible, ReviewRequired } from './upstream.mjs';
+import { capture, bytes, checkReleaseVersion, review, diffFiles, requireCompatible, ReviewRequired } from './upstream.mjs';
 import { compileSkills, config, hash, json, names, schemas, skillRoot } from './skills.mjs';
 import { packages, hosts } from './packages.mjs';
+import { sameOutput } from './selection.mjs';
+import { updateReadme } from './status.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const file = path => resolve(root, path);
@@ -18,6 +20,17 @@ const previous = JSON.parse(read(snapshotPath));
 assert.equal(prev.upstream,upstream);
 assert.equal(previous.revision,prev.revision);
 assert.equal(hash(json(previous)),prev.snapshot.sha256,'Upstream snapshot does not match the lock');
+const fallbackPath = 'upstream/fallback.json';
+const stable = JSON.parse(read(fallbackPath));
+{
+  assert.equal(hash(json(stable)),prev.fallbackSha256,'Held skill sources do not match the lock');
+  const held = Object.keys(prev.pending).filter(n => prev.pending[n].status === 'held');
+  assert.deepEqual(Object.keys(stable).sort(),held.sort(),'Incomplete fallback inventory');
+  for (const name of held) {
+    assert.equal(stable[name].revision,prev.pending[name].sourceRevision);
+    assert.equal(stable[name].version,prev.pending[name].sourceVersion);
+  }
+}
 const flags = process.argv.slice(2);
 const check = flags.includes('--check');
 const candidate = flags.includes('--candidate');
@@ -55,9 +68,20 @@ assert(/^\d+\.\d+\.\d+$/.test(version));
 const original = path => bytes(snapshot,path).toString('utf8').replace(/\r\n/g,'\n');
 
 function build() {
-  review(previous,snapshot,changed,JSON.parse(read('adapters/reviewed-revisions.json')),skillRoot);
+  const approved = JSON.parse(read('adapters/reviewed-revisions.json'));
+  const commit = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
+  assert(Array.isArray(approved) && approved.every(entry => commit(entry) ||
+    (commit(entry?.revision) && Array.isArray(entry.skills) && entry.skills.length &&
+      entry.skills.every(name => names.includes(name)))), 'Invalid review record');
+  review(previous,snapshot,changed,approved);
   requireCompatible(read('LICENSE') === original('LICENSE'),'请先检查上游许可变化',['LICENSE']);
-  const fromJson = path => JSON.parse(original(path));
+  const fromJson = path => {
+    try { return JSON.parse(original(path)); }
+    catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      throw new ReviewRequired('官方清单无法解析',[path]);
+    }
+  };
   const codex = fromJson('plugins/canva-codex/.codex-plugin/plugin.json');
   const upload = fromJson('plugins/canva-codex/chatgpt-upload/plugin.json');
   const mcp = fromJson('plugins/canva-codex/.mcp.json').mcpServers?.canva;
@@ -65,7 +89,8 @@ function build() {
   requireCompatible(mcp?.url === 'https://mcp.canva.com/mcp' && mcp.type === 'http' &&
     market?.source?.path === './plugins/canva-codex' && codex.skills === './skills/' &&
     codex.mcpServers === './.mcp.json','官方插件入口或 MCP 注册方式有变化');
-  requireCompatible([codex,upload].every(p => /^\d+\.\d+\.\d+$/.test(p.version)),'官方版本格式有变化');
+  requireCompatible(/^\d+\.\d+\.\d+$/.test(codex.version),'官方 Codex 版本格式有变化');
+  checkReleaseVersion(prev.upstreamVersion,upload.version,tag);
   const logo = bytes(snapshot,'plugins/canva-codex/chatgpt-upload/assets/logo.png');
   requireCompatible(logo.subarray(0,8).toString('hex') === '89504e470d0a1a0a','官方图标格式有变化');
   const raw = json(snapshot);
@@ -73,16 +98,19 @@ function build() {
     codexVersion:codex.version,version,skillRoot,hosts:Object.keys(hosts),
     snapshot:{path:snapshotPath,tree:snapshot.tree,files:Object.keys(snapshot.files).length,sha256:hash(raw)},
     schemasSha256:hash(json(schemas)),sources:{},extensions:{}};
-  const skills = compileSkills(snapshot,original,lock);
+  const {output:skills,fallback} = compileSkills(snapshot,lock,{previous,prev,approved,stable});
+  lock.fallbackSha256 = hash(json(fallback));
   const output = packages(version,skills,logo);
   const old = {...prev.sources,...prev.extensions};
   const current = {...lock.sources,...lock.extensions};
-  const affected = Object.keys(current).filter(n => json(current[n]) !== json(old[n])).sort();
+  const affected = Object.keys(current).filter(n => !sameOutput(current[n],old[n])).sort();
   const last = prev.changes;
   lock.changes = same && last?.version === version && !affected.length ? last : {
     version,from:prev.revision,files:changed,skills:affected
   };
   output.set(snapshotPath,raw);
+  output.set(fallbackPath,json(fallback));
+  output.set('README.md',updateReadme(read('README.md'),lock));
   output.set(lockPath,json(lock));
   return output;
 }

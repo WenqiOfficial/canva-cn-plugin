@@ -11,8 +11,18 @@ version = lock["version"]
 out = root / "dist" / ("v" + version)
 out.mkdir(parents=True, exist_ok=True)
 expected = set(lock["sources"]) | set(lock["extensions"])
-common = {name: (root / name).read_bytes() for name in ("LICENSE", "NOTICE")}
 checks = []
+
+
+def payload(path):
+    """Match Git's LF checkout even when a local editor has written CRLF."""
+    data = path.read_bytes()
+    if path.suffix in (".md", ".json") or path.name in ("LICENSE", "NOTICE"):
+        return data.replace(b"\r\n", b"\n")
+    return data
+
+
+common = {name: payload(root / name) for name in ("LICENSE", "NOTICE")}
 
 
 def bundle(name, entries, prefix="canva-cn", modes=None):
@@ -40,12 +50,12 @@ def bundle(name, entries, prefix="canva-cn", modes=None):
 
 def folder(directory, prefix=""):
     source = root / directory
-    return {prefix + f.relative_to(source).as_posix(): f.read_bytes()
+    return {prefix + f.relative_to(source).as_posix(): payload(f)
             for f in source.rglob("*") if f.is_file() and not f.is_symlink()}
 
 
 def metadata(*paths):
-    return {p: (root / p).read_bytes() for p in paths}
+    return {p: payload(root / p) for p in paths}
 
 
 def verify_chatgpt(archive):
@@ -93,8 +103,8 @@ bundle("canva-cn-cursor-v" + version, {
 })
 bundle("canva-cn-agent-skills-v" + version, {
     **folder("plugins/canva-cn/skills", "skills/"), **common,
-    "mcp.json": (root / "plugins/canva-cn-antigravity/mcp.json").read_bytes(),
-    "README.md": (root / "docs/agent-skills.md").read_bytes()
+    "mcp.json": payload(root / "plugins/canva-cn-antigravity/mcp.json"),
+    "README.md": payload(root / "docs/agent-skills.md")
 })
 
 # Use the locked blobs directly so archive content cannot be changed by Git filters or autocrlf.
